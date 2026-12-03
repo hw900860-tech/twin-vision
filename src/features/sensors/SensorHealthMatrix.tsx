@@ -131,34 +131,34 @@ const STATUS_META: Record<
 > = {
   nominal: {
     label: "NOMINAL",
-    text: "text-[#0f8a4d]",
+    text: "text-[#0f8a4d] dark:text-nominal",
     ring: "border-[#0f8a4d]/40",
     bg: "bg-[#0f8a4d]/10",
     dot: "bg-[#0f8a4d]",
   },
   drifting: {
     label: "DRIFTING",
-    text: "text-[#f59e0b]",
+    text: "text-[#f59e0b] dark:text-amber",
     ring: "border-[#f59e0b]/40",
     bg: "bg-[#f59e0b]/10",
     dot: "bg-[#f59e0b]",
   },
   dead: {
     label: "DEAD",
-    text: "text-[#ef4444]",
+    text: "text-[#ef4444] dark:text-critical",
     ring: "border-[#ef4444]/50",
     bg: "bg-[#ef4444]/10",
     dot: "bg-[#ef4444]",
   },
 };
 
-const OVERRIDE = "text-[#0083b3]";
+const OVERRIDE = "text-[#0083b3] dark:text-cyan";
 const OVERRIDE_BORDER = "border-[#0ea5e9]/50";
 const OVERRIDE_BG = "bg-[#0ea5e9]/10";
 
 function SensorIcon({ kind }: { kind: "temp" | "pressure" }) {
   const Icon = kind === "temp" ? Thermometer : Gauge;
-  return <Icon className="h-3.5 w-3.5 shrink-0 text-[#0083b3]" />;
+  return <Icon className="h-3.5 w-3.5 shrink-0 text-[#0083b3] dark:text-cyan" />;
 }
 
 export function SensorHealthMatrix() {
@@ -195,28 +195,28 @@ export function SensorHealthMatrix() {
   };
 
   return (
-    <div className="border border-[#c3d2dc] bg-white">
+    <div className="border border-[#c3d2dc] dark:border-border bg-white dark:bg-card">
       {/* header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#c3d2dc] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#c3d2dc] dark:border-border px-4 py-3">
         <div className="flex items-center gap-3">
-          <Cpu className="h-5 w-5 text-[#0083b3]" />
+          <Cpu className="h-5 w-5 text-[#0083b3] dark:text-cyan" />
           <div>
-            <h2 className="font-display text-sm tracking-[0.25em] text-[#081722]">
-              ANALYTICAL SENSOR REDUNDANCY <span className="text-[#0083b3]">& HEALTH MATRIX</span>
+            <h2 className="font-display text-sm tracking-[0.25em] text-[#081722] dark:text-foreground">
+              ANALYTICAL SENSOR REDUNDANCY <span className="text-[#0083b3] dark:text-cyan">& HEALTH MATRIX</span>
             </h2>
-            <p className="mt-0.5 text-[10px] font-mono tracking-wider text-[#5d7385]">
+            <p className="mt-0.5 text-[10px] font-mono tracking-wider text-[#5d7385] dark:text-muted-foreground">
               PHYSICAL SENSOR LOST? THE 0D TWIN RECONSTRUCTS THE CHANNEL — MISSION CONTINUES.
             </p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 font-mono text-[9px] tracking-widest">
-          <span className="border border-[#0f8a4d]/40 bg-[#0f8a4d]/10 px-2 py-1 text-[#0f8a4d]">
+          <span className="border border-[#0f8a4d]/40 bg-[#0f8a4d]/10 px-2 py-1 text-[#0f8a4d] dark:text-nominal">
             {counts.nominal} NOMINAL
           </span>
-          <span className="border border-[#f59e0b]/40 bg-[#f59e0b]/10 px-2 py-1 text-[#f59e0b]">
+          <span className="border border-[#f59e0b]/40 bg-[#f59e0b]/10 px-2 py-1 text-[#f59e0b] dark:text-amber">
             {counts.drifting} DRIFT
           </span>
-          <span className="border border-[#ef4444]/40 bg-[#ef4444]/10 px-2 py-1 text-[#ef4444]">
+          <span className="border border-[#ef4444]/40 bg-[#ef4444]/10 px-2 py-1 text-[#ef4444] dark:text-critical">
             {counts.dead} DEAD
           </span>
           <span
@@ -230,12 +230,12 @@ export function SensorHealthMatrix() {
 
       <div className="grid gap-4 p-4 xl:grid-cols-[1fr_320px]">
         {/* Component 1 — Sensor Health Matrix */}
-        <div className="overflow-hidden border border-[#c3d2dc] bg-[#f2f6f9]">
-          <div className="flex items-center justify-between border-b border-[#c3d2dc] px-3 py-2">
+        <div className="overflow-hidden border border-[#c3d2dc] dark:border-border bg-[#f2f6f9] dark:bg-panel-2">
+          <div className="flex items-center justify-between border-b border-[#c3d2dc] dark:border-border px-3 py-2">
             <span className="font-mono text-[9px] tracking-[0.2em] text-[#4a6274]">
               MISSION-CRITICAL SENSOR SUITE · CAN-BUS
             </span>
-            <span className="font-mono text-[9px] tracking-widest text-[#0083b3]">
+            <span className="font-mono text-[9px] tracking-widest text-[#0083b3] dark:text-cyan">
               TWIN EXPECTED = 0D PHYSICS MODEL OUTPUT
             </span>
           </div>
@@ -243,7 +243,7 @@ export function SensorHealthMatrix() {
           <div className="overflow-x-auto">
             <div className="min-w-[720px]">
               {/* column headers */}
-              <div className="grid grid-cols-[1.15fr_1fr_1fr_0.8fr_0.9fr_1.15fr] gap-px border-b border-[#c3d2dc] bg-gray-800/40 font-mono text-[9px] tracking-[0.18em] text-[#5d7385]">
+              <div className="grid grid-cols-[1.15fr_1fr_1fr_0.8fr_0.9fr_1.15fr] gap-px border-b border-[#c3d2dc] dark:border-border bg-gray-800/40 font-mono text-[9px] tracking-[0.18em] text-[#5d7385] dark:text-muted-foreground">
                 <div className="px-3 py-2">SENSOR</div>
                 <div className="px-3 py-2 text-right">RAW PHYSICAL</div>
                 <div className="px-3 py-2 text-right">TWIN EXPECTED</div>
@@ -258,15 +258,15 @@ export function SensorHealthMatrix() {
                 const meta = STATUS_META[s.status];
                 const rawColor =
                   s.status === "dead"
-                    ? "text-[#ef4444]"
+                    ? "text-[#ef4444] dark:text-critical"
                     : s.status === "drifting"
-                      ? "text-[#f59e0b]"
+                      ? "text-[#f59e0b] dark:text-amber"
                       : "text-gray-200";
                 const residualColor =
                   s.status === "dead"
-                    ? "text-[#ef4444]"
+                    ? "text-[#ef4444] dark:text-critical"
                     : s.status === "drifting"
-                      ? "text-[#f59e0b]"
+                      ? "text-[#f59e0b] dark:text-amber"
                       : "text-[#4a6274]";
 
                 return (
@@ -282,29 +282,29 @@ export function SensorHealthMatrix() {
                             : "rgba(0,0,0,0)",
                     }}
                     transition={{ duration: 0.4 }}
-                    className="grid grid-cols-[1.15fr_1fr_1fr_0.8fr_0.9fr_1.15fr] gap-px border-b border-[#c3d2dc]/60 last:border-b-0"
+                    className="grid grid-cols-[1.15fr_1fr_1fr_0.8fr_0.9fr_1.15fr] gap-px border-b border-[#c3d2dc] dark:border-border/60 dark:border-border/60 last:border-b-0"
                   >
                     {/* sensor */}
                     <div className="flex items-center gap-2.5 px-3 py-3">
                       <SensorIcon kind={s.id === "map" || s.id === "oil" ? "pressure" : "temp"} />
                       <div>
-                        <div className="font-display text-[13px] font-medium tracking-wide text-[#081722]">
+                        <div className="font-display text-[13px] font-medium tracking-wide text-[#081722] dark:text-foreground">
                           {s.name}
                         </div>
-                        <div className="font-mono text-[8px] tracking-widest text-[#5d7385]">{s.sub}</div>
+                        <div className="font-mono text-[8px] tracking-widest text-[#5d7385] dark:text-muted-foreground">{s.sub}</div>
                       </div>
                     </div>
 
                     {/* raw physical */}
                     <div className={`readout flex items-center justify-end px-3 py-3 text-sm ${rawColor}`}>
                       {s.rawReading.toFixed(s.unit === "bar" ? 1 : 0)}
-                      <span className="ml-1 text-[9px] text-[#5d7385]">{s.unit}</span>
+                      <span className="ml-1 text-[9px] text-[#5d7385] dark:text-muted-foreground">{s.unit}</span>
                     </div>
 
                     {/* twin expected */}
-                    <div className="readout flex items-center justify-end px-3 py-3 text-sm text-[#0083b3]">
+                    <div className="readout flex items-center justify-end px-3 py-3 text-sm text-[#0083b3] dark:text-cyan">
                       {s.expectedReading.toFixed(s.unit === "bar" ? 1 : 0)}
-                      <span className="ml-1 text-[9px] text-[#5d7385]">{s.unit}</span>
+                      <span className="ml-1 text-[9px] text-[#5d7385] dark:text-muted-foreground">{s.unit}</span>
                     </div>
 
                     {/* residual */}
@@ -332,7 +332,7 @@ export function SensorHealthMatrix() {
                     <div className="flex flex-col items-end justify-center gap-1 px-3 py-3">
                       <div className={`readout flex items-baseline text-sm ${s.isVirtualOverride ? OVERRIDE : "text-gray-100"}`}>
                         {display.toFixed(s.unit === "bar" ? 1 : 0)}
-                        <span className="ml-1 text-[9px] text-[#5d7385]">{s.unit}</span>
+                        <span className="ml-1 text-[9px] text-[#5d7385] dark:text-muted-foreground">{s.unit}</span>
                       </div>
                       <AnimatePresence>
                         {s.isVirtualOverride && (
@@ -361,14 +361,14 @@ export function SensorHealthMatrix() {
           </div>
 
           {/* legend / method strip */}
-          <div className="grid gap-px border-t border-[#c3d2dc] bg-gray-800/40 sm:grid-cols-3">
+          <div className="grid gap-px border-t border-[#c3d2dc] dark:border-border bg-gray-800/40 sm:grid-cols-3">
             {[
               { t: "01 · PLAUSIBILITY CHECK", d: "−273 °C in 50 ms? 0 kPa MAP? Physically impossible → channel dead, not engine failure." },
               { t: "02 · DRIFT DETECTION", d: "Raw diverges from twin physics while siblings stay true → flagged for post-flight recalibration." },
               { t: "03 · VIRTUAL OVERRIDE", d: "Dead channel is isolated; the 0D twin's estimate feeds the flight computer. Mission continues." },
             ].map((step) => (
-              <div key={step.t} className="bg-[#f2f6f9] px-3 py-2.5">
-                <div className="font-mono text-[9px] tracking-[0.18em] text-[#0083b3]">{step.t}</div>
+              <div key={step.t} className="bg-[#f2f6f9] dark:bg-panel-2 px-3 py-2.5">
+                <div className="font-mono text-[9px] tracking-[0.18em] text-[#0083b3] dark:text-cyan">{step.t}</div>
                 <div className="mt-1 text-[10px] leading-relaxed text-[#4a6274]">{step.d}</div>
               </div>
             ))}
@@ -376,8 +376,8 @@ export function SensorHealthMatrix() {
         </div>
 
         {/* Component 2 — Fault Sandbox */}
-        <div className="flex flex-col border border-[#c3d2dc] bg-[#f2f6f9]">
-          <div className="border-b border-[#c3d2dc] px-3 py-2">
+        <div className="flex flex-col border border-[#c3d2dc] dark:border-border bg-[#f2f6f9] dark:bg-panel-2">
+          <div className="border-b border-[#c3d2dc] dark:border-border px-3 py-2">
             <span className="font-mono text-[9px] tracking-[0.2em] text-[#4a6274]">FAULT SANDBOX · LIVE INJECTION</span>
           </div>
           <div className="flex flex-1 flex-col gap-2 p-3">
@@ -386,8 +386,8 @@ export function SensorHealthMatrix() {
               onClick={() => inject("cht2", -273)}
               className="group flex min-h-11 items-center gap-3 border border-[#ef4444]/40 bg-[#ef4444]/5 px-3 text-left transition-colors hover:bg-[#ef4444]/15"
             >
-              <Unplug className="h-4 w-4 shrink-0 text-[#ef4444]" />
-              <span className="font-mono text-[10px] font-bold tracking-[0.14em] text-[#ef4444]">
+              <Unplug className="h-4 w-4 shrink-0 text-[#ef4444] dark:text-critical" />
+              <span className="font-mono text-[10px] font-bold tracking-[0.14em] text-[#ef4444] dark:text-critical">
                 SIMULATE WIRE SNAP · CHT 2
               </span>
             </button>
@@ -401,8 +401,8 @@ export function SensorHealthMatrix() {
                   : "border-[#f59e0b]/40 bg-[#f59e0b]/5 hover:bg-[#f59e0b]/15"
               }`}
             >
-              <Flame className={`h-4 w-4 shrink-0 text-[#f59e0b] ${driftActive ? "animate-pulse" : ""}`} />
-              <span className="font-mono text-[10px] font-bold tracking-[0.14em] text-[#f59e0b]">
+              <Flame className={`h-4 w-4 shrink-0 text-[#f59e0b] dark:text-amber ${driftActive ? "animate-pulse" : ""}`} />
+              <span className="font-mono text-[10px] font-bold tracking-[0.14em] text-[#f59e0b] dark:text-amber">
                 {driftActive ? "HEAT DRIFT RUNNING · +5 °C/S" : "SIMULATE HEAT DRIFT · EGT 1"}
               </span>
             </button>
@@ -411,8 +411,8 @@ export function SensorHealthMatrix() {
               onClick={() => inject("map", 0)}
               className="flex min-h-11 items-center gap-3 border border-[#0ea5e9]/40 bg-[#0ea5e9]/5 px-3 text-left transition-colors hover:bg-[#0ea5e9]/15"
             >
-              <Snowflake className="h-4 w-4 shrink-0 text-[#0083b3]" />
-              <span className="font-mono text-[10px] font-bold tracking-[0.14em] text-[#0083b3]">
+              <Snowflake className="h-4 w-4 shrink-0 text-[#0083b3] dark:text-cyan" />
+              <span className="font-mono text-[10px] font-bold tracking-[0.14em] text-[#0083b3] dark:text-cyan">
                 SIMULATE MAP SENSOR ICING
               </span>
             </button>
@@ -427,9 +427,9 @@ export function SensorHealthMatrix() {
               </span>
             </button>
           </div>
-          <div className="border-t border-[#c3d2dc] px-3 py-2.5">
-            <p className="flex items-start gap-2 text-[10px] leading-relaxed text-[#5d7385]">
-              <Activity className="mt-0.5 h-3 w-3 shrink-0 text-[#5d7385]" />
+          <div className="border-t border-[#c3d2dc] dark:border-border px-3 py-2.5">
+            <p className="flex items-start gap-2 text-[10px] leading-relaxed text-[#5d7385] dark:text-muted-foreground">
+              <Activity className="mt-0.5 h-3 w-3 shrink-0 text-[#5d7385] dark:text-muted-foreground" />
               No triple physical redundancy on a weight-restricted airframe — analytical
               redundancy via the digital twin keeps the engine flying with a dead sensor.
             </p>

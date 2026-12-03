@@ -102,6 +102,77 @@
   --grid-line: oklch(0.5 0.04 240 / 7%);
 }
 
+/* ---- AERIS-TWIN dark ops room (GCS dashboard) ----
+   Same tokens as :root, flipped for a dark console: near-black navy
+   background (#0B0E11), light ink, brighter cyan. Active only under a
+   `.dark` ancestor — the GCS route adds it to <html> while mounted, so
+   the landing page and /sim stay light. Must stay after :root (same
+   specificity, later wins). */
+.dark {
+  --background: oklch(0.19 0.012 240);
+  --foreground: oklch(0.93 0.008 240);
+
+  --panel: oklch(0.24 0.014 240);
+  --panel-2: oklch(0.21 0.013 240);
+  --hairline: oklch(0.35 0.018 240);
+
+  --card: oklch(0.24 0.014 240);
+  --card-foreground: oklch(0.93 0.008 240);
+  --popover: oklch(0.23 0.014 240);
+  --popover-foreground: oklch(0.93 0.008 240);
+
+  --primary: oklch(0.72 0.12 220);
+  --primary-foreground: oklch(0.19 0.012 240);
+  --secondary: oklch(0.27 0.014 240);
+  --secondary-foreground: oklch(0.9 0.008 240);
+  --muted: oklch(0.26 0.013 240);
+  --muted-foreground: oklch(0.66 0.015 240);
+  --accent: oklch(0.28 0.02 230);
+  --accent-foreground: oklch(0.93 0.008 240);
+
+  --cyan: oklch(0.78 0.12 220);
+  --cyan-dim: oklch(0.66 0.1 220);
+  --amber: oklch(0.8 0.13 75);
+  --critical: oklch(0.68 0.19 27);
+  --nominal: oklch(0.74 0.12 165);
+
+  --destructive: oklch(0.65 0.19 27);
+  --destructive-foreground: oklch(0.95 0.006 240);
+
+  --border: oklch(0.32 0.014 240);
+  --input: oklch(0.32 0.014 240);
+  --ring: oklch(0.78 0.12 220);
+
+  --sidebar: oklch(0.21 0.013 240);
+  --sidebar-foreground: oklch(0.9 0.008 240);
+  --sidebar-primary: oklch(0.72 0.12 220);
+  --sidebar-primary-foreground: oklch(0.19 0.012 240);
+  --sidebar-accent: oklch(0.27 0.014 240);
+  --sidebar-accent-foreground: oklch(0.9 0.008 240);
+  --sidebar-border: oklch(0.32 0.014 240);
+  --sidebar-ring: oklch(0.78 0.12 220);
+
+  --grid-line: oklch(0.75 0.03 240 / 8%);
+}
+
+
+/* ---- Hide the landing nav during the cinematic intro ---- */
+/* The top dock (z-1000) floats above the intro overlay (z-80). While the */
+/* intro is playing or dissolving, the nav stays invisible and unclickable; */
+/* it fades in once the hero goes live. Driven by data-aeris-intro on <html>, */
+/* set by AerisLandingHero. */
+html[data-aeris-intro="cinematic"] .aeris-top-dock-header,
+html[data-aeris-intro="reveal"] .aeris-top-dock-header {
+  opacity: 0;
+}
+html[data-aeris-intro="cinematic"] .aeris-top-dock-header .atd-modern__bar,
+html[data-aeris-intro="reveal"] .aeris-top-dock-header .atd-modern__bar {
+  pointer-events: none;
+}
+.aeris-top-dock-header {
+  transition: opacity 0.6s ease;
+}
+
 @layer base {
   * {
     border-color: var(--color-border);

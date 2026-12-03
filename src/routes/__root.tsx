@@ -83,7 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         name: "description",
         content: "An explainable digital twin for aero piston engines: predictive diagnostics, RUL and mission-risk assessment.",
       },
-      { name: "theme-color", content: "#eaf1f5" },
+      { name: "theme-color", content: "#0b0e11" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -105,8 +105,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  // Dark ops-room theme for the whole app (dashboard + simulator): the
+  // `.dark` token overrides in styles.css apply from the first paint.
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <head>
         <HeadContent />
       </head>

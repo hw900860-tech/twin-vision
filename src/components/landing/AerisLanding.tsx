@@ -273,6 +273,17 @@ export function AerisLandingHero() {
     setTimeout(() => setPhase("live"), 1400);
   }, []);
 
+  // Hide the top nav until the intro has fully handed off to the live hero.
+  // The nav sits at z-1000, above the intro overlay (z-80), so without this
+  // it floats over the opening video. styles.css hides the dock while
+  // <html> carries data-aeris-intro="cinematic" or "reveal".
+  useEffect(() => {
+    document.documentElement.dataset["aerisIntro"] = phase;
+    return () => {
+      delete document.documentElement.dataset["aerisIntro"];
+    };
+  }, [phase]);
+
   useEffect(() => {
     if (phase === "cinematic") {
       setBlend(1.0);

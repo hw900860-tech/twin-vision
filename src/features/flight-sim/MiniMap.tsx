@@ -26,7 +26,7 @@ const SEV_COLOR: Record<string, string> = {
   critical: "#e2523f",
 };
 const FLOWN = "#34d399"; // emerald — route already travelled
-const WP_PASSED = "#3f4a55";
+const WP_PASSED = "#8b98a5"; // light grey — readable on the dark map
 const WP_FUTURE = "#22d3ee";
 const WP_BASE = "#22c55e";
 const WP_CURRENT = "#ffffff";
@@ -190,8 +190,8 @@ export function MiniMap() {
 
       <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} className="block h-auto w-full">
         {/* subtle grid + frame */}
-        <rect x={0} y={0} width={VIEW_W} height={VIEW_H} fill="rgba(255,255,255,0.72)" rx={2} />
-        <g stroke="rgba(148,163,184,0.07)" strokeWidth={1}>
+        <rect x={0} y={0} width={VIEW_W} height={VIEW_H} fill="rgba(11,14,17,0.88)" rx={2} />
+        <g stroke="rgba(148,163,184,0.16)" strokeWidth={1}>
           {[150, 300, 450, 600, 750].map((gx) => (
             <line key={`gx${gx}`} x1={gx} y1={0} x2={gx} y2={VIEW_H} />
           ))}
