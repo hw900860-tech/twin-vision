@@ -38,7 +38,10 @@ export function GcsLiveDataBand() {
   const flight = useFlightStore();
   const link = useLinkStore();
 
-  const fresh = link.wsStatus === "online" && link.airborneOnline && link.rxFrames > 0 && link.lastFrameAgeMs < 1500;
+  const fresh = link.wsStatus === "online" && link.airborneOnline && link.rxFrames > 0;
+  // Link health is peer presence, not frame cadence (see GcsLinkBar): a
+  // backgrounded airborne tab sends at ~1Hz, so age alone must not flip
+  // this to "awaiting" while the peer is live and frames are arriving.
   const stale = link.rxFrames > 0 && link.lastFrameAgeMs > 3000;
   const noLink = !link.airborneOnline && link.rxFrames === 0;
 

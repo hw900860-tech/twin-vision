@@ -31,7 +31,12 @@ export function GcsLinkBar() {
   const cmdAttempts = useLinkStore((s) => s.cmdAttempts);
 
   const connected = wsStatus === "online";
-  const streaming = airborneOnline && rxFrames > 0 && lastFrameAgeMs < 1500;
+  // Link health is peer presence, NOT frame cadence. The airborne tab's 50ms
+  // TX timer is clamped to ~1Hz by Chrome whenever that tab is in the
+  // background (which is always, while the operator watches this GCS tab), so
+  // frame age routinely exceeds 1500ms on a healthy link. Judging "DOWN" by
+  // age lied about a live link. A stale-but-present peer shows STALE, never DOWN.
+  const streaming = airborneOnline && rxFrames > 0;
   const ageCritical = lastFrameAgeMs > 3000;
 
   const cmdColor =
@@ -63,8 +68,12 @@ export function GcsLinkBar() {
         <span style={{ color: streaming ? "#10b981" : connected && !airborneOnline ? "#eab308" : "#ef4444" }}>
           {streaming
             ? transport === "local"
-              ? `LINK ${mode} — LIVE · LOCAL`
-              : `LINK ${mode} — LIVE`
+              ? ageCritical
+                ? `LINK ${mode} — LIVE · LOCAL · STALE`
+                : `LINK ${mode} — LIVE · LOCAL`
+              : ageCritical
+                ? `LINK ${mode} — LIVE · STALE`
+                : `LINK ${mode} — LIVE`
             : connected && !airborneOnline
               ? transport === "local"
                 ? "LOCAL LINK — AWAITING AIRBORNE"

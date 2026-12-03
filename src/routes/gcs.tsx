@@ -134,7 +134,6 @@ function GcsPage() {
   const activeAlerts = useFlightStore((s) => s.engineDecision?.alerts) || [];
   const linkAirborneOnline = useLinkStore((s) => s.airborneOnline);
   const linkFrames = useLinkStore((s) => s.rxFrames);
-  const linkAge = useLinkStore((s) => s.lastFrameAgeMs);
   const linkLatency = useLinkStore((s) => s.latencyMs);
   const linkLoss = useLinkStore((s) => s.lossPct);
 
@@ -188,7 +187,7 @@ function GcsPage() {
           <span className="font-display text-sm tracking-[0.3em]">AERIS-TWIN</span>
           <span className="hidden items-center gap-2 label-xs sm:flex">
             FLIGHT SIMULATOR STREAM <StatusDot />{" "}
-            {linkAirborneOnline && linkFrames > 0 && linkAge < 1500
+            {linkAirborneOnline && linkFrames > 0
               ? `LINKED ${linkLatency.toFixed(0)}ms · LOSS ${linkLoss.toFixed(1)}%`
               : "AWAITING AIRBORNE SESSION"}
           </span>
@@ -275,9 +274,9 @@ function GcsPage() {
             </Link>
           </div>
 
-          <div className="mb-4 border px-3 py-2 label-xs flex items-center justify-between" role="status" style={{ borderColor: linkAirborneOnline && linkFrames > 0 && linkAge < 1500 ? "rgba(16,185,129,0.5)" : "rgba(234,179,8,0.5)", background: linkAirborneOnline && linkFrames > 0 && linkAge < 1500 ? "rgba(16,185,129,0.07)" : "rgba(234,179,8,0.06)", color: linkAirborneOnline && linkFrames > 0 && linkAge < 1500 ? "#34d399" : "#eab308" }}>
+          <div className="mb-4 border px-3 py-2 label-xs flex items-center justify-between" role="status" style={{ borderColor: linkAirborneOnline && linkFrames > 0 ? "rgba(16,185,129,0.5)" : "rgba(234,179,8,0.5)", background: linkAirborneOnline && linkFrames > 0 ? "rgba(16,185,129,0.07)" : "rgba(234,179,8,0.06)", color: linkAirborneOnline && linkFrames > 0 ? "#34d399" : "#eab308" }}>
             <span>
-              {linkAirborneOnline && linkFrames > 0 && linkAge < 1500
+              {linkAirborneOnline && linkFrames > 0
                 ? "LIVE TELEMETRY STREAM · DATA CROSSING THE LINK"
                 : "AWAITING AIRBORNE TELEMETRY — OPEN /sim IN ANOTHER WINDOW TO START THE STREAM"}
             </span>

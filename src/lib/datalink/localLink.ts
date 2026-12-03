@@ -38,8 +38,10 @@ export interface LinkSocketLike {
   readonly transport: LinkTransportKind;
 }
 
-/** How long to give the relay before falling back to the local channel. */
-const FALLBACK_MS = 3000;
+/** How long to give the relay before falling back to the local channel.
+ * A refused localhost port fails in <100ms, so 1200ms is plenty — the old
+ * 3000ms just delayed peer discovery by 3s for no reason. */
+const FALLBACK_MS = 1200;
 
 /** BroadcastChannel name for the local link (distinct from the sortie bridge). */
 const LOCAL_LINK_CHANNEL = "aeris-twin-link";

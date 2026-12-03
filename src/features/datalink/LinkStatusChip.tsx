@@ -15,7 +15,10 @@ export function LinkStatusChip({ detailed = false }: { detailed?: boolean }) {
   const lastFrameAgeMs = useLinkStore((s) => s.lastFrameAgeMs);
 
   const isGround = role === "ground";
-  const stale = isGround && (lastFrameAgeMs > 1200 || !airborneOnline);
+  // Stale = no airborne peer at all. Frame age alone must NOT flip the chip:
+  // a backgrounded airborne tab sends at ~1Hz (Chrome clamps its 50ms TX
+  // timer), so age routinely passes 1200ms on a healthy, connected link.
+  const stale = isGround && !airborneOnline;
   const down = wsStatus === "offline";
   const color = down || stale ? "#ef4444" : wsStatus === "connecting" ? "#eab308" : "#10b981";
   const localTag = transport === "local" ? " · LOCAL" : "";
