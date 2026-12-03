@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, useMemo, useEffect } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, LayoutGrid, Activity, Stethoscope, History, FlaskConical, Wrench, FileText, Gauge, Expand, Shrink, Tag, Plane, MapPin, PlaneTakeoff, Zap } from "lucide-react";
+import { ArrowLeft, LayoutGrid, Activity, Terminal, Stethoscope, History, FlaskConical, Wrench, FileText, Gauge, Expand, Shrink, Tag, Plane, MapPin, PlaneTakeoff, Zap } from "lucide-react";
 import { useJarvisStore } from "@/features/jarvis/jarvisStore";
 import { ClientOnly } from "@/components/ClientOnly";
 import { Bar, Panel, StatusDot, useClock } from "@/components/hud/primitives";
@@ -23,6 +23,7 @@ import { useLinkStore } from "@/features/datalink/linkStore";
 import { GcsLinkBar } from "@/features/datalink/GcsLinkBar";
 import { GcsLiveDataBand } from "@/features/datalink/GcsLiveDataBand";
 import { GcsAlertTicker } from "@/features/datalink/GcsAlertTicker";
+import { PacketConsole } from "@/features/datalink/PacketConsole";
 import { RegionExcursionPanel } from "@/features/datalink/RegionExcursionPanel";
 import { MaydayBanner } from "@/features/telemetry/MaydayBanner";
 import { EnvironmentPanel } from "@/features/environment/EnvironmentPanel";
@@ -48,6 +49,7 @@ export const Route = createFileRoute("/gcs")({
 const NAV = [
   { key: "FLEET", icon: LayoutGrid },
   { key: "LIVE TWIN", icon: Activity },
+  { key: "PACKET CONSOLE", icon: Terminal },
   { key: "DIAGNOSTICS", icon: Stethoscope },
   { key: "MISSION REPLAY", icon: History },
   { key: "SORTIE REPLAY", icon: PlaneTakeoff },
@@ -84,7 +86,7 @@ function GcsPage() {
   const [tab, setTab] = useState<NavKey>(() => {
     const jarvisTab = useJarvisStore.getState().activeGcsTab as NavKey;
     const validKeys: NavKey[] = [
-      "FLEET", "LIVE TWIN", "DIAGNOSTICS", "MISSION REPLAY",
+      "FLEET", "LIVE TWIN", "PACKET CONSOLE", "DIAGNOSTICS", "MISSION REPLAY",
       "SORTIE REPLAY", "REGION LOG", "SIMULATION LAB", "SENSOR MATRIX",
       "MAINTENANCE", "REPORTS"
     ];
@@ -505,6 +507,8 @@ function GcsPage() {
               isExploded={exploded}
             />
           )}
+
+          {tab === "PACKET CONSOLE" && <PacketConsole />}
 
           {tab === "FLEET" && <FleetPanel />}
           {tab === "DIAGNOSTICS" && (

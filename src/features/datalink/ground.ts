@@ -25,10 +25,13 @@ import { OrderedReceiver } from "@/lib/datalink/orderReceiver";
 import {
   CMD_ALTITUDE,
   CMD_FAULT,
+  CMD_FRAME_BYTES,
   CMD_HEADING,
   CMD_RUDDER,
   CMD_THROTTLE,
   FAULT_INDEX,
+  REGION_ALERT_FRAME_BYTES,
+  TELEMETRY_FRAME_BYTES,
 } from "@/lib/datalink/protocol";
 import {
   decodeAckFrame,
@@ -45,6 +48,7 @@ import type { WeatherObservation } from "@/lib/domain/engine/environment";
 import { useLinkStore } from "./linkStore";
 import { loadStoredSorties, subscribeSorties } from "@/lib/datalink/sortieBridge";
 import { RegionExcursionRecorder } from "./regionExcursions";
+import { logPacket } from "./packetLog";
 
 let started = false;
 // Local sortie bridge (localStorage + BroadcastChannel): delivers completed
@@ -71,6 +75,10 @@ let lastRxFrames = 0;
 // ---- command downlink state ----
 let cmdSeq = 0;
 const pending = new Map<number, { sentAt: number; attempts: number; name: string; cmdId: number; value: number }>();
+
+// ---- packet-console link-event state (log transitions, not every message) ----
+let lastAirborneLogged: boolean | null = null;
+let lastNoAirborneLogMs = 0;
 
 /** Deterministic FFT stand-in derived from received values (ML needs a spectrum). */
 function synthFft(throttle: number, vib: number, bearing: boolean, rpm: number): number[] {
@@ -121,7 +129,7 @@ function applyLive(f: DecodedTelemetry, recovered: boolean): void {
 
   useLinkStore.getState().patch({
     rxFrames: ls.rxFrames + 1,
-    rxBytes: ls.rxBytes + 112,
+    rxBytes: ls.rxBytes + TELEMETRY_FRAME_BYTES,
     latencyMs,
     lastRxTxMs: f.txMs,
   });
@@ -279,6 +287,7 @@ function doSend(cmdId: number, value: number, name: string): void {
   pending.set(cmdSeq, { sentAt: Date.now(), attempts: 1, name, cmdId, value });
   if (socket.sendBinary(frame)) {
     useLinkStore.getState().patch({ cmdStatus: "sent", cmdName: name, cmdAttempts: 1 });
+    logPacket({ dir: "TX", kind: "CMD", seq: cmdSeq, bytes: CMD_FRAME_BYTES, detail: `${name} val=${value} attempt=1`, ok: true });
   }
 }
 
@@ -300,6 +309,7 @@ function checkPending(): void {
     if (p.attempts >= 3) {
       pending.delete(seqNo);
       useLinkStore.getState().patch({ cmdStatus: "noack", cmdName: p.name, cmdAttempts: p.attempts });
+      logPacket({ dir: "SYS", kind: "CMD", seq: seqNo, detail: `${p.name} NOACK after ${p.attempts} attempts`, ok: false });
       continue;
     }
     const frame = encodeCmdFrame(p.cmdId, p.value, seqNo, Date.now());
@@ -307,6 +317,7 @@ function checkPending(): void {
       p.attempts++;
       p.sentAt = Date.now();
       useLinkStore.getState().patch({ cmdStatus: "retrying", cmdName: p.name, cmdAttempts: p.attempts });
+      logPacket({ dir: "TX", kind: "CMD", seq: seqNo, bytes: CMD_FRAME_BYTES, detail: `${p.name} val=${p.value} attempt=${p.attempts}`, ok: true });
     }
   }
 }
@@ -318,6 +329,7 @@ function onBinary(buf: ArrayBuffer): void {
   const regionAlert = decodeRegionAlert(buf);
   if (regionAlert) {
     if (regionAlert.crcOk) {
+      logPacket({ dir: "RX", kind: "REGION_ALERT", seq: regionAlert.seq, bytes: REGION_ALERT_FRAME_BYTES, detail: `${regionAlert.event} ${regionAlert.regionId} sev=${regionAlert.severity}`, ok: true });
       useLinkStore.getState().pushAlert(regionAlert);
       // Surface it on the ground flight store too, so GCS widgets/banners react.
       const flight = useFlightStore.getState();
@@ -338,6 +350,8 @@ function onBinary(buf: ArrayBuffer): void {
         const finalized = recorder?.onExit(regionAlert.regionId, regionAlert.txMs);
         if (finalized) useLinkStore.getState().pushExcursion(finalized);
       }
+    } else {
+      logPacket({ dir: "RX", kind: "REGION_ALERT", seq: regionAlert.seq, bytes: REGION_ALERT_FRAME_BYTES, detail: "CRC FAIL", ok: false });
     }
     return;
   }
@@ -346,7 +360,10 @@ function onBinary(buf: ArrayBuffer): void {
   const missionRec = decodeMissionRecord(buf);
   if (missionRec) {
     if (missionRec.crcOk && missionRec.record) {
+      logPacket({ dir: "RX", kind: "MISSION_RECORD", seq: missionRec.seq, bytes: buf.byteLength, detail: `${missionRec.record.presetLabel} ${missionRec.record.samples.length} samples ${missionRec.record.endReason}`, ok: true });
       useLinkStore.getState().pushSortie(missionRec.record);
+    } else if (!missionRec.crcOk) {
+      logPacket({ dir: "RX", kind: "MISSION_RECORD", seq: missionRec.seq, bytes: buf.byteLength, detail: "CRC FAIL", ok: false });
     }
     return;
   }
@@ -355,10 +372,12 @@ function onBinary(buf: ArrayBuffer): void {
     const p = pending.get(ack.cmdSeq);
     if (p && ack.crcOk) {
       pending.delete(ack.cmdSeq);
+      const rttMs = Math.max(0, Date.now() - ack.origTxMs);
+      logPacket({ dir: "RX", kind: "ACK", seq: ack.cmdSeq, bytes: buf.byteLength, detail: `${p.name} rtt=${rttMs}ms`, ok: true });
       useLinkStore.getState().patch({
         cmdStatus: "acked",
         cmdName: p.name,
-        cmdRttMs: Math.max(0, Date.now() - ack.origTxMs),
+        cmdRttMs: rttMs,
       });
     }
     return;
@@ -368,8 +387,10 @@ function onBinary(buf: ArrayBuffer): void {
   if (!f.crcOk) {
     const ls = useLinkStore.getState();
     useLinkStore.getState().patch({ rxBadCrc: ls.rxBadCrc + 1 });
+    logPacket({ dir: "RX", kind: "TELEMETRY", seq: f.seq, bytes: TELEMETRY_FRAME_BYTES, detail: "CRC FAIL", ok: false });
     return;
   }
+  logPacket({ dir: "RX", kind: "TELEMETRY", seq: f.seq, bytes: TELEMETRY_FRAME_BYTES, detail: `alt=${f.altitude.toFixed(0)}ft spd=${f.speed.toFixed(0)}kt rpm=${f.rpm.toFixed(0)} cht1=${(f.cht[0] ?? 0).toFixed(0)}C`, ok: true });
   receiver?.push(f);
 }
 
@@ -380,10 +401,21 @@ function onControl(msg: Record<string, unknown>): void {
       useLinkStore.getState().patch({ rttMs: Math.max(0, Date.now() - ts) });
       break;
     }
-    case "link":
-      useLinkStore.getState().setAirborneOnline(msg["airborne"] === true);
+    case "link": {
+      const online = msg["airborne"] === true;
+      useLinkStore.getState().setAirborneOnline(online);
+      if (lastAirborneLogged !== online) {
+        lastAirborneLogged = online;
+        logPacket({ dir: "SYS", kind: "LINK", detail: online ? "LINK UP — AIRBORNE ONLINE" : "LINK DOWN — AIRBORNE OFFLINE", ok: online });
+      }
       break;
+    }
     case "no-airborne": {
+      const now = Date.now();
+      if (now - lastNoAirborneLogMs > 5000) {
+        lastNoAirborneLogMs = now;
+        logPacket({ dir: "SYS", kind: "LINK", detail: "NO AIRBORNE PEER — start /sim in another tab", ok: false });
+      }
       for (const [seqNo, p] of pending) {
         if (Date.now() - p.sentAt > 300) {
           pending.delete(seqNo);
@@ -489,6 +521,7 @@ export function startGroundLink(): void {
       onOpen: () => {
         useLinkStore.getState().setWsStatus("online");
         useLinkStore.getState().patch({ transport: socket?.transport ?? "relay" });
+        logPacket({ dir: "SYS", kind: "LINK", detail: `GCS LINK OPEN — transport=${socket?.transport ?? "relay"}`, ok: true });
         socket?.sendControl({ type: "hello", role: "ground" });
         // Reconnected mid-stream: anything the aircraft sent while we were down
         // is sitting in its ring — ask for it immediately.
